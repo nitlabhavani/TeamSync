@@ -204,9 +204,8 @@ const CreateGroupModal = ({ open, onClose, onCreated }) => {
               </div>
             ))}
             <p className="text-[11px] text-slate-muted">
-              Student 1 automatically becomes the Team Leader once they accept their invitation.
-              Registered students join instantly; everyone else gets an invite email and is added the
-              moment they sign up.
+              Every invited student (including Student 1) receives an invitation and must accept it
+              before joining the group. Student 1 becomes the Team Leader once they accept.
             </p>
           </div>
 

@@ -149,16 +149,6 @@ exports.create = asyncHandler(async (req, res) => {
   if (expectedCompletion && Number.isNaN(expectedCompletion.getTime()))
     throw ApiError.badRequest("Expected completion date is invalid");
 
-  // If registered active students exist for the provided emails, include them in group.members
-  // so they are immediate active participants and eligible for immediate task assignment.
-  const registeredStudents = emails.length
-    ? await User.find({ email: { $in: emails }, isActive: true, role: "student" }).select("_id email name")
-    : [];
-  const initialMemberIds = registeredStudents.map((u) => u._id);
-  const matchedLeader = registeredStudents.find(
-    (u) => emails[0] && u.email.toLowerCase() === emails[0].toLowerCase()
-  );
-
   const group = await Group.create({
     name,
     project,
@@ -167,8 +157,7 @@ exports.create = asyncHandler(async (req, res) => {
     expectedCompletion,
     maxMembers: Number(req.body.maxMembers || 0),
     guide: req.user._id,
-    members: initialMemberIds,
-    leader: matchedLeader ? matchedLeader._id : undefined,
+    members: [],
     // The first student invited becomes the Team Leader once they accept.
     leaderEmail: emails[0] || "",
     inviteCode: crypto.randomBytes(4).toString("hex").toUpperCase(),

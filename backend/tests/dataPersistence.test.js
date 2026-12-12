@@ -187,7 +187,20 @@ function mockMakeQuery(collectionName, resolver, isSingle = false) {
 }
 
 function mockMakeModel(collectionName, extra = {}) {
-  const model = {
+  function Model(raw = {}) {
+    const data = {
+      _id: new mockMongoose.Types.ObjectId(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...raw,
+    };
+    if (collectionName === "Invitation") {
+      if (!data.token) data.token = `inv-${new mockMongoose.Types.ObjectId().toString()}`;
+      if (!data.status) data.status = "pending";
+    }
+    return mockWrapDoc(collectionName, data);
+  }
+  const model = Object.assign(Model, {
     find: jest.fn((filter = {}) =>
       mockMakeQuery(collectionName, () => mockStore[collectionName].filter((d) => mockMatchesFilter(d, filter)), false)
     ),
@@ -274,7 +287,7 @@ function mockMakeModel(collectionName, extra = {}) {
       return { deletedCount: before - kept.length };
     }),
     ...extra,
-  };
+  });
   return model;
 }
 
@@ -619,5 +632,52 @@ describe("Data Persistence & Non-Destructive Seeding", () => {
     expect(guideTask.status).toBe("completed");
     expect(guideTask.submissions).toHaveLength(2);
     expect(String(guideTask.completedBy?._id || guideTask.completedBy)).toBe(String(student._id));
+  });
+
+  test("(d) first student (leader) and other registered invitees must accept invitation before joining group", async () => {
+    await seedDatabase({ connect: false });
+    const guide = mockStore.User.find((u) => u.email === "meera.rao@teamsync.edu");
+    const [firstStudent, secondStudent] = mockStore.User.filter((u) => u.role === "student");
+    const guideToken = tokenFor(guide);
+    const firstStudentToken = tokenFor(firstStudent);
+
+    const createGroupRes = await request(
+      "POST",
+      "/api/groups",
+      {
+        name: "Team Vega",
+        project: "Edge Telemetry Hub",
+        description: "Collect and analyze IoT edge metrics in real time",
+        memberEmails: [firstStudent.email, secondStudent.email],
+        autoGenerateTasks: false,
+      },
+      guideToken
+    );
+    expect(createGroupRes.status).toBe(201);
+    const createdGroup = createGroupRes.json.data;
+    expect(createdGroup.leaderEmail).toBe(firstStudent.email);
+    expect(createdGroup.leader).toBeUndefined();
+    expect(createdGroup.members).toEqual([]);
+
+    const storedInvites = mockStore.Invitation.filter((i) => String(i.group) === String(createdGroup._id));
+    expect(storedInvites).toHaveLength(2);
+    const firstInvite = storedInvites.find((i) => i.email === firstStudent.email);
+    const secondInvite = storedInvites.find((i) => i.email === secondStudent.email);
+    expect(firstInvite).toMatchObject({ role: "leader", status: "pending" });
+    expect(secondInvite).toMatchObject({ role: "member", status: "pending" });
+
+    // First student cannot access the group before accepting the invitation
+    const blockedGet = await request("GET", `/api/groups/${createdGroup._id}`, null, firstStudentToken);
+    expect(blockedGet.status).toBe(403);
+
+    // First student accepts invitation -> joins members AND is promoted to Team Leader
+    const acceptRes = await request("POST", `/api/invitations/${firstInvite.token}/accept`, {}, firstStudentToken);
+    expect(acceptRes.status).toBe(200);
+    expect(acceptRes.json.data.isLeader).toBe(true);
+
+    const allowedGet = await request("GET", `/api/groups/${createdGroup._id}`, null, firstStudentToken);
+    expect(allowedGet.status).toBe(200);
+    expect(allowedGet.json.data.members.map((m) => String(m._id || m))).toEqual([String(firstStudent._id)]);
+    expect(String(allowedGet.json.data.leader?._id || allowedGet.json.data.leader)).toBe(String(firstStudent._id));
   });
 });

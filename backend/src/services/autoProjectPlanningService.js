@@ -152,35 +152,6 @@ async function resolveGroupStudentMembers(group, enrolledMembers = []) {
     }
   }
 
-  // If no members are populated yet (e.g. brand new group created with invitations),
-  // check if invited students exist in the system and can be attached
-  if (students.length === 0) {
-    const invitations = await Invitation.find({
-      group: group._id,
-      status: { $in: ["pending", "accepted"] },
-    }).select("email").lean();
-
-    const emails = invitations.map((i) => String(i.email || "").toLowerCase().trim()).filter(Boolean);
-    if (group.leaderEmail) emails.push(String(group.leaderEmail).toLowerCase().trim());
-
-    if (emails.length > 0) {
-      const foundRegistered = await User.find({
-        email: { $in: emails },
-        isActive: { $ne: false },
-        role: "student",
-      }).select("_id name email avatar");
-
-      if (foundRegistered.length > 0) {
-        // Add them to group.members so they are formally in the team
-        const newIds = foundRegistered.map((u) => u._id);
-        await Group.findByIdAndUpdate(group._id, {
-          $addToSet: { members: { $each: newIds } },
-        });
-        students = foundRegistered.map((u) => u.toObject());
-      }
-    }
-  }
-
   return students;
 }
 
