@@ -65,7 +65,7 @@ const ForgotPassword = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@college.edu"
-                className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+                className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
               />
             </div>
           </div>

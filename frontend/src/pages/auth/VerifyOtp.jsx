@@ -106,7 +106,7 @@ const VerifyOtp = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+                  className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
                 />
               </div>
             </div>
@@ -122,7 +122,7 @@ const VerifyOtp = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+                  className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
                 />
               </div>
             </div>

@@ -1,4 +1,4 @@
-import { NavLink } from "@/lib/router-compat";
+import { Link, NavLink, useNavigate } from "@/lib/router-compat";
 import {
   LayoutDashboard,
   Users,
@@ -29,7 +29,6 @@ import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import { useSidebar } from "../../context/SidebarContext";
 import { getInitials } from "../../utils/helperFunctions";
-import { useNavigate } from "@/lib/router-compat";
 
 /**
  * Nav is grouped into short sections so it reads like a real project-management
@@ -128,14 +127,14 @@ const SidebarContent = ({ role, collapsed, onNavigate, showCollapseToggle }) => 
   return (
     <>
       <div className={`flex items-center mb-6 ${collapsed ? "justify-center" : "justify-between px-1"}`}>
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 shrink-0 rounded-xl2 bg-brand flex items-center justify-center shadow-pop">
+        <Link to={ROUTES.HOME} className="flex items-center gap-2.5 min-w-0 group" title="Go to Home page">
+          <span className="w-9 h-9 shrink-0 rounded-xl2 bg-brand flex items-center justify-center shadow-pop transition-transform group-hover:scale-105">
             <Sprout className="w-4.5 h-4.5 text-white" strokeWidth={2.5} />
           </span>
           {!collapsed && (
-            <span className="font-display text-sm font-semibold text-white truncate">TeamSync AI</span>
+            <span className="font-display text-sm font-semibold text-white truncate group-hover:text-brand-soft transition-colors">TeamSync AI</span>
           )}
-        </div>
+        </Link>
         {showCollapseToggle && !collapsed && (
           <button
             onClick={toggleCollapsed}

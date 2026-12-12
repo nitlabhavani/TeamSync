@@ -226,7 +226,7 @@ const Signup = () => {
               placeholder="Aisha Verma"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
             />
           </div>
         </div>
@@ -246,7 +246,7 @@ const Signup = () => {
               placeholder="you@college.edu"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
             />
           </div>
         </div>
@@ -267,7 +267,7 @@ const Signup = () => {
               placeholder="At least 8 characters"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="flex-1 outline-none text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-brand"
+              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
             />
           </div>
 

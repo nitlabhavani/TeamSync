@@ -235,6 +235,22 @@ html[data-bg-theme="forest"] {
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+
+  :focus-visible {
+    outline: 2px solid #5b5fef;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input.outline-none:focus,
+  input.outline-none:focus-visible,
+  textarea.outline-none:focus,
+  textarea.outline-none:focus-visible,
+  select.outline-none:focus,
+  select.outline-none:focus-visible {
+    outline: none !important;
+    box-shadow: none;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -343,12 +359,6 @@ h4,
 }
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
-}
-
-:focus-visible {
-  outline: 2px solid #5b5fef;
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .stat-card {
@@ -526,6 +536,27 @@ input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   -webkit-background-clip: text;
   -webkit-text-fill-color: var(--slate-ink) !important;
+  color: var(--slate-ink) !important;
+  transition: background-color 5000s ease-in-out 0s;
+  box-shadow: inset 0 0 20px 20px transparent;
+}
+
+.auth-dark-shell {
+  color-scheme: dark;
+}
+
+.auth-dark-shell input:-webkit-autofill,
+.auth-dark-shell input:-webkit-autofill:hover,
+.auth-dark-shell input:-webkit-autofill:focus,
+.auth-dark-shell input:-webkit-autofill:active,
+input.text-white:-webkit-autofill,
+input.text-white:-webkit-autofill:hover,
+input.text-white:-webkit-autofill:focus,
+input.text-white:-webkit-autofill:active {
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
   transition: background-color 5000s ease-in-out 0s;
   box-shadow: inset 0 0 20px 20px transparent;
 }

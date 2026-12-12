@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import {
   Sprout,
   MessagesSquare,
-  FolderLock,
   Sparkles,
   ShieldCheck,
   LineChart,
@@ -17,16 +15,20 @@ import {
   FolderArchive,
   CheckCircle2,
   Cpu,
-  Layers,
   Zap,
   Flame,
+  Sun,
+  Moon,
+  LayoutDashboard,
 } from "lucide-react";
 import VantaNetBackground from "../../components/animations/VantaNetBackground";
 import Interactive3DHeroCard from "../../components/animations/Interactive3DHeroCard";
 import StudentWorkspaceAnimation from "../../components/animations/StudentWorkspaceAnimation";
 import GuideRadarAnimation from "../../components/animations/GuideRadarAnimation";
 import Footer from "../../components/navbar/Footer";
-import { ROUTES } from "../../utils/constants";
+import { ROLES, ROUTES } from "../../utils/constants";
+import { useAuth } from "../../hooks/useAuth";
+import { useTheme } from "../../hooks/useTheme";
 
 
 const FEATURES = [
@@ -108,12 +110,26 @@ const GUIDE_POINTS = [
 ];
 
 const Home = () => {
+  const { user } = useAuth();
+  const { resolvedTheme, setTheme } = useTheme();
+  const workspaceRoute = user
+    ? user.role === ROLES.GUIDE
+      ? ROUTES.GUIDE_DASHBOARD
+      : user.joinedGroups > 0
+        ? ROUTES.STUDENT_GROUPS
+        : ROUTES.STUDENT_DASHBOARD
+    : ROUTES.SIGNUP;
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark", false);
+  };
+
   return (
     <div className="relative bg-paper text-slate-ink overflow-x-hidden selection:bg-brand/20 selection:text-brand-deep">
       {/* HEADER */}
-      <header className="sticky top-0 z-40 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border-b border-slate-line/80">
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-40 bg-paper/85 backdrop-blur-xl border-b border-slate-line/80">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-6 py-4">
+          <Link to={ROUTES.HOME} className="flex items-center gap-3 shrink-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-purple-600 flex items-center justify-center shadow-md shadow-brand/25 text-white">
               <Sprout className="w-5 h-5" strokeWidth={2.5} />
             </div>
@@ -123,23 +139,53 @@ const Home = () => {
                 Platform 2.0
               </span>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to={ROUTES.LOGIN}
-              className="text-sm font-semibold text-slate-ink hover:text-brand transition-colors px-3 py-2"
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-muted">
+            <a href="#features" className="hover:text-brand transition-colors">Features</a>
+            <a href="#workflow" className="hover:text-brand transition-colors">How it works</a>
+            <a href="#roles" className="hover:text-brand transition-colors">Students & Guides</a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="w-9 h-9 rounded-xl border border-slate-line bg-cloud/70 hover:bg-cloud flex items-center justify-center text-slate-ink transition-colors cursor-pointer"
             >
-              Log in
-            </Link>
-            <Link
-              to={ROUTES.SIGNUP}
-              className="relative group overflow-hidden rounded-xl bg-gradient-to-r from-brand via-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-all hover:shadow-brand/40 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <span className="relative z-10 flex items-center gap-1.5">
-                Get started <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            </Link>
+              {resolvedTheme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {user ? (
+              <Link
+                to={workspaceRoute}
+                className="relative group overflow-hidden rounded-xl bg-gradient-to-r from-brand via-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-all hover:shadow-brand/40 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <LayoutDashboard className="w-4 h-4" /> Open Workspace
+                </span>
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to={ROUTES.LOGIN}
+                  className="text-sm font-semibold text-slate-ink hover:text-brand transition-colors px-3 py-2"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to={ROUTES.SIGNUP}
+                  className="relative group overflow-hidden rounded-xl bg-gradient-to-r from-brand via-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition-all hover:shadow-brand/40 hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    Get started <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -181,21 +227,22 @@ const Home = () => {
             {/* CTAs with Uiverse.io shine & glowing shadows */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
               <Link
-                to={ROUTES.SIGNUP}
+                to={workspaceRoute}
                 className="relative group overflow-hidden rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-brand/30 transition-all hover:bg-brand-deep hover:shadow-brand/50 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span className="relative z-10 flex items-center gap-2">
-                  Launch Your Team Workspace <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  {user ? "Go to Your Workspace" : "Launch Your Team Workspace"}{" "}
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </span>
                 <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               </Link>
 
-              <Link
-                to={ROUTES.LOGIN}
-                className="rounded-xl border border-slate-line/80 bg-white/70 dark:bg-slate-900/70 px-6 py-3.5 text-sm font-bold text-slate-ink shadow-xs backdrop-blur-md transition-all hover:border-brand/40 hover:bg-white hover:text-brand hover:shadow-md"
+              <a
+                href="#workflow"
+                className="rounded-xl border border-slate-line/80 bg-paper/80 px-6 py-3.5 text-sm font-bold text-slate-ink shadow-xs backdrop-blur-md transition-all hover:border-brand/40 hover:bg-paper hover:text-brand hover:shadow-md"
               >
-                Explore Live Demo
-              </Link>
+                See How It Works
+              </a>
             </div>
 
             {/* Micro feature pills */}
@@ -220,7 +267,7 @@ const Home = () => {
       </section>
 
       {/* METRICS / STATS STRIP (ReactBits & Shadcn style) */}
-      <section className="relative z-10 border-y border-slate-line bg-white/60 dark:bg-slate-900/60 backdrop-blur-md py-8">
+      <section className="relative z-10 border-y border-slate-line bg-paper/70 backdrop-blur-md py-8">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
           {METRICS.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex items-center gap-3.5 p-3 rounded-xl hover:bg-cloud/50 transition-colors">
@@ -237,7 +284,7 @@ const Home = () => {
       </section>
 
       {/* FEATURES GRID WITH CONIC GRADIENT HOVER BORDERS (Uiverse style) */}
-      <section className="relative max-w-7xl mx-auto px-6 py-20">
+      <section id="features" className="relative scroll-mt-20 max-w-7xl mx-auto px-6 py-20">
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
           <span className="inline-flex items-center gap-1.5 bg-brand-soft text-brand-deep text-xs font-semibold px-3 py-1 rounded-full">
             <Sparkles className="w-3.5 h-3.5" /> Complete Project Ecosystem
@@ -276,7 +323,7 @@ const Home = () => {
       </section>
 
       {/* THREE-STEP WORKFLOW WITH CONNECTED GLOW FLOW */}
-      <section className="relative border-t border-slate-line bg-cloud/40 py-20">
+      <section id="workflow" className="relative scroll-mt-20 border-t border-slate-line bg-cloud/40 py-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-xl mx-auto mb-14 space-y-3">
             <span className="inline-flex items-center gap-1.5 bg-paper border border-slate-line text-slate-muted text-xs font-semibold px-3 py-1 rounded-full">
@@ -308,7 +355,7 @@ const Home = () => {
       </section>
 
       {/* DUAL TAILORED EXPERIENCE: STUDENT & GUIDE */}
-      <section className="max-w-7xl mx-auto px-6 py-20 border-t border-slate-line">
+      <section id="roles" className="scroll-mt-20 max-w-7xl mx-auto px-6 py-20 border-t border-slate-line">
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
           <span className="inline-flex items-center gap-1.5 bg-brand-soft text-brand-deep text-xs font-semibold px-3 py-1 rounded-full">
             <Users className="w-3.5 h-3.5" /> Tailored Dual Experience
@@ -320,7 +367,7 @@ const Home = () => {
 
         <div className="grid lg:grid-cols-2 gap-8 items-start">
           {/* Student Panel */}
-          <div className="rounded-3xl border border-slate-line bg-gradient-to-b from-white to-slate-50/50 p-7 sm:p-8 shadow-md flex flex-col justify-between space-y-6">
+          <div className="rounded-3xl border border-slate-line bg-gradient-to-b from-white to-slate-50/50 dark:from-slate-900/95 dark:to-slate-900 p-7 sm:p-8 shadow-md flex flex-col justify-between space-y-6">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mb-5">
                 <GraduationCap className="w-6 h-6" />
