@@ -661,6 +661,13 @@ async function executeCompletionAndNextTask({ task, submission, group, user, isA
     task.evidenceQuality = submission.verification.evidenceQuality;
   }
   task.completedAt = task.completedAt || new Date();
+  task.completedBy =
+    task.completedBy ||
+    submission?.student?._id ||
+    submission?.student ||
+    studentId ||
+    user?._id ||
+    null;
 
   // Find next task for student in same group
   const nextResult = await findNextTaskForStudent({
@@ -815,6 +822,7 @@ async function executeCompletionAndNextTask({ task, submission, group, user, isA
     }`,
     meta: {
       taskId: String(task._id),
+      completedBy: task.completedBy ? String(task.completedBy) : null,
       nextTaskId: nextResult.task ? String(nextResult.task._id) : null,
       isAuto,
     },

@@ -569,12 +569,21 @@ exports.review = asyncHandler(async (req, res) => {
     task.progress = 100;
     task.completionStatus = "COMPLETE";
     task.verifiedBy = req.isGuide ? "GUIDE" : "LEADER";
-    task.completedAt = new Date();
+    task.completedAt = task.completedAt || new Date();
+    task.completedBy =
+      submission.student?._id ||
+      submission.student ||
+      task.assignee?._id ||
+      task.assignee ||
+      req.user._id;
     task.completionReason = feedback || `Manually approved and completed by ${req.user?.name || "Guide"}.`;
 
     // Grounded verification on guide approval
-    const existingVerif = submission.verification?.status
-      ? submission.verification
+    const rawVerif = submission.verification?.toObject
+      ? submission.verification.toObject()
+      : submission.verification;
+    const existingVerif = rawVerif?.status
+      ? rawVerif
       : {
           status: "PASS",
           score: 100,

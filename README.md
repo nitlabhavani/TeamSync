@@ -95,5 +95,30 @@ npm run build            # Builds client & SSR bundles with 0 errors
 
 ---
 
+## 💾 Data Persistence
+
+- **Database URI (`MONGO_URI`)**: Configure `MONGO_URI` in `backend/.env` to point at a persistent MongoDB instance:
+  - Local persistent MongoDB: `mongodb://127.0.0.1:27017/teamsync_ai` (backed by a persistent `mongod` data directory/volume)
+  - Managed MongoDB Atlas: `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/teamsync_ai`
+  - Never use an ephemeral/in-memory database in production or development runs where data must survive restarts.
+- **Safe, Non-Destructive Seeding (`npm run seed`)**:
+  - `npm run seed` is idempotent and safe to re-run at any time. It upserts demo accounts by email (`$setOnInsert`) and only inserts missing demo groups, tasks, milestones, meetings, messages, and reviews. Existing guide-created groups, tasks, completed work, and student submissions are never deleted.
+  - Seeding never runs automatically on server start or deployment.
+- **Intentional Reset (`npm run seed:reset`)**:
+  - To wipe and re-seed demo data deliberately in non-production environments, pass explicit confirmation:
+    ```bash
+    cd backend
+    SEED_CONFIRM=yes npm run seed:reset
+    ```
+  - `seed:reset` refuses to run when `NODE_ENV=production`.
+- **Backups (`mongodump` / `mongorestore`)**:
+  ```bash
+  mongodump --uri="$MONGO_URI" --out=./backup-$(date +%F)
+  # Restore if needed:
+  mongorestore --uri="$MONGO_URI" ./backup-YYYY-MM-DD
+  ```
+
+---
+
 ## 📄 License
 MIT License

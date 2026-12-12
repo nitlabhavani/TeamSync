@@ -8,10 +8,12 @@ const registerSockets = require("./src/sockets");
 const { startDeadlineScheduler } = require("./src/services/deadlineService");
 const { startReportScheduler } = require("./src/services/reportService");
 const { startOrphanCleanupScheduler } = require("./src/utils/orphanFileCleanup");
+const { assertAuthConfig } = require("./src/utils/token");
 
 const PORT = process.env.PORT || 5000;
 
 async function bootstrap() {
+  assertAuthConfig();
   await connectDB();
 
   const server = http.createServer(app);

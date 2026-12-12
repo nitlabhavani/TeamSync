@@ -18,6 +18,7 @@ const Message = require("../models/Message");
 const aiEngine = require("./aiEngineClient");
 const aiService = require("./aiService");
 const { notifyUsers } = require("./notificationService");
+const { logActivity } = require("./activityService");
 const { emitToGroup } = require("./socketService");
 const { recalcGroupProgress } = require("../controllers/groupController");
 const { resolveAssignee, buildTaskInput } = require("./chatTaskExtractionService");
@@ -375,6 +376,15 @@ async function processGroupMessageForTasks({ message, group, sender, isGuide }) 
   } catch (err) {
     console.warn(`[chat-task] could not post chat confirmation: ${err.message}`);
   }
+
+  await logActivity({
+    req: { user: sender },
+    group: group._id,
+    action: "task.created",
+    summary: `Created ${createdDocs.length} task(s) from group chat`,
+    meta: { taskIds: createdDocs.map((d) => String(d._id)), source: "ai_chat" },
+    audit: Boolean(isGuide),
+  });
 
   await recalcGroupProgress(group._id);
 }

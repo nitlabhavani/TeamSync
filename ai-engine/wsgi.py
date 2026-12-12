@@ -4,6 +4,10 @@ import sys
 # Ensure current directory is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from config.settings import require_wsgi_api_key
+
+require_wsgi_api_key()
+
 from app import app
 
 application = app

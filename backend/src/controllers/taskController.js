@@ -56,7 +56,11 @@ const autoUnlockReadyTasks = async (groupId) => {
 exports.list = asyncHandler(async (req, res) => {
   await autoUnlockReadyTasks(req.group._id);
   const filter = { group: req.group._id };
-  if (req.query.status) filter.status = req.query.status;
+  if (req.query.status) {
+    filter.status = ["completed", "done"].includes(req.query.status)
+      ? { $in: ["done", "completed"] }
+      : req.query.status;
+  }
   if (req.query.assignee) filter.assignee = req.query.assignee;
   if (req.query.priority) filter.priority = req.query.priority;
   if (req.user.role === "student" && !req.isGuide) {
@@ -64,6 +68,7 @@ exports.list = asyncHandler(async (req, res) => {
   }
   const tasks = await Task.find(filter)
     .populate("assignee", "name color avatar")
+    .populate("completedBy", "name email avatar")
     .populate("group", "name project description")
     // Step 11 — the Guide Review UI (and the student Task Page) both read
     // submission.student straight off this same list endpoint, so populate
@@ -144,10 +149,62 @@ exports.create = asyncHandler(async (req, res) => {
       task: task._id,
     }, { exclude: req.user._id });
 
+  await logActivity({
+    req,
+    group: req.group._id,
+    action: "task.created",
+    summary: `Created task "${task.title}"`,
+    meta: {
+      taskId: String(task._id),
+      assignee: task.assignee ? String(task.assignee) : null,
+      priority: task.priority,
+    },
+    audit: Boolean(req.isGuide),
+  });
+
   await recalcGroupProgress(req.group._id);
   const populated = await task.populate("assignee", "name color avatar");
   res.status(201).json({ success: true, data: shapeTaskForViewer(populated.toJSON(), req) });
 });
+
+function markTaskCompletedFields(task, req, { isGuide, reason }) {
+  task.status = "completed";
+  task.progress = 100;
+  task.verifiedBy = isGuide ? "GUIDE" : "LEADER";
+  task.completedAt = task.completedAt || new Date();
+  task.completedBy = task.completedBy || task.assignee?._id || task.assignee || req.user._id;
+  task.completionReason = reason;
+}
+
+async function handleTaskStatusTransitionSideEffects({ task, previousStatus, req, isGuide, method }) {
+  if (task.status === previousStatus) return;
+  await recalcGroupProgress(req.group._id);
+  if (task.status !== "completed" && task.status !== "done") return;
+
+  await logActivity({
+    req,
+    group: req.group._id,
+    action: "task.completed",
+    summary: `Completed task "${task.title}"`,
+    meta: {
+      taskId: String(task._id),
+      completedBy: task.completedBy ? String(task.completedBy) : String(req.user._id),
+      method,
+    },
+    audit: Boolean(isGuide),
+  });
+
+  try {
+    const allRemaining = await Task.find({ group: req.group._id }).select("status");
+    const isAllDone =
+      allRemaining.length > 0 &&
+      allRemaining.every((t) => ["completed", "done"].includes(t.status) || String(t._id) === String(task._id));
+    if (isAllDone) {
+      const { assembleAndPostFinalProjectZip } = require("../services/groupFinalArchiveService");
+      assembleAndPostFinalProjectZip({ groupId: req.group._id, triggerUser: req.user }).catch(() => {});
+    }
+  } catch (e) {}
+}
 
 exports.update = asyncHandler(async (req, res) => {
   const task = await Task.findOne({ _id: req.params.taskId, group: req.group._id });
@@ -202,10 +259,10 @@ exports.update = asyncHandler(async (req, res) => {
 
   if (req.body.status !== undefined) {
     if (req.body.status === "done" || req.body.status === "completed") {
-      task.status = "completed";
-      task.progress = 100;
-      task.verifiedBy = req.isGuide ? "GUIDE" : "LEADER";
-      task.completionReason = `Manually completed by ${req.user.name}.`;
+      markTaskCompletedFields(task, req, {
+        isGuide: Boolean(req.isGuide),
+        reason: `Manually completed by ${req.user.name}.`,
+      });
     } else if (req.body.status === "in_progress") {
       task.status = "in_progress";
       task.progress = 10;
@@ -219,19 +276,13 @@ exports.update = asyncHandler(async (req, res) => {
   }
 
   await task.save();
-  if (task.status !== previousStatus) {
-    await recalcGroupProgress(req.group._id);
-    if (task.status === "completed" || task.status === "done") {
-      try {
-        const allRemaining = await Task.find({ group: req.group._id }).select("status");
-        const isAllDone = allRemaining.length > 0 && allRemaining.every((t) => ["completed", "done"].includes(t.status) || String(t._id) === String(task._id));
-        if (isAllDone) {
-          const { assembleAndPostFinalProjectZip } = require("../services/groupFinalArchiveService");
-          assembleAndPostFinalProjectZip({ groupId: req.group._id, triggerUser: req.user }).catch(() => {});
-        }
-      } catch (e) {}
-    }
-  }
+  await handleTaskStatusTransitionSideEffects({
+    task,
+    previousStatus,
+    req,
+    isGuide: Boolean(req.isGuide),
+    method: "manual",
+  });
   if (req.body.status && task.assignee && task.status !== previousStatus) {
     await notifyUsers([task.assignee], {
       title: `Task ${task.status.replace(/_/g, " ")}`,
@@ -261,10 +312,10 @@ exports.move = asyncHandler(async (req, res) => {
 
   if (status === "done" || status === "completed") {
     if (isPrivileged) {
-      task.status = "completed";
-      task.progress = 100;
-      task.verifiedBy = isGuide ? "GUIDE" : "LEADER";
-      task.completionReason = `Manually moved to completed by ${req.user.name}.`;
+      markTaskCompletedFields(task, req, {
+        isGuide,
+        reason: `Manually moved to completed by ${req.user.name}.`,
+      });
     } else {
       // Students cannot manually mark Done without verified ZIP submission
       throw ApiError.forbidden(
@@ -286,19 +337,13 @@ exports.move = asyncHandler(async (req, res) => {
 
   task.order = order;
   await task.save();
-  if (task.status !== previousStatus) {
-    await recalcGroupProgress(req.group._id);
-    if (task.status === "completed" || task.status === "done") {
-      try {
-        const allRemaining = await Task.find({ group: req.group._id }).select("status");
-        const isAllDone = allRemaining.length > 0 && allRemaining.every((t) => ["completed", "done"].includes(t.status) || String(t._id) === String(task._id));
-        if (isAllDone) {
-          const { assembleAndPostFinalProjectZip } = require("../services/groupFinalArchiveService");
-          assembleAndPostFinalProjectZip({ groupId: req.group._id, triggerUser: req.user }).catch(() => {});
-        }
-      } catch (e) {}
-    }
-  }
+  await handleTaskStatusTransitionSideEffects({
+    task,
+    previousStatus,
+    req,
+    isGuide,
+    method: "move",
+  });
   res.json({ success: true, data: shapeTaskForViewer(task.toJSON(), req) });
 });
 

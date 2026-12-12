@@ -17,6 +17,7 @@ const aiEngine = require("../services/aiEngineClient");
 const planTaskService = require("../services/projectPlanTaskService");
 const mlFeatureService = require("../services/mlFeatureService");
 const { notifyUsers } = require("../services/notificationService");
+const { logActivity } = require("../services/activityService");
 const { recalcGroupProgress } = require("./groupController");
 
 const DONE = ["done", "completed"];
@@ -538,6 +539,14 @@ exports.createProjectPlanTasks = asyncHandler(async (req, res) => {
   }
 
   if (createdDocs.length) {
+    await logActivity({
+      req,
+      group: group._id,
+      action: "task.created",
+      summary: `Created ${createdDocs.length} task(s) from AI project plan`,
+      meta: { taskIds: createdDocs.map((d) => String(d._id)), source: "ai" },
+      audit: Boolean(req.isGuide),
+    });
     await recalcGroupProgress(group._id);
   }
 

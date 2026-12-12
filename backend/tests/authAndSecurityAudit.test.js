@@ -1,5 +1,7 @@
-﻿// LIVE READINESS: Complete Authentication & Authorization Audit Test Suite
+// LIVE READINESS: Complete Authentication & Authorization Audit Test Suite
 process.env.NODE_ENV = "test";
+if (!process.env.JWT_SECRET) process.env.JWT_SECRET = "test-only-jwt-secret";
+if (!process.env.REFRESH_TOKEN_SECRET) process.env.REFRESH_TOKEN_SECRET = "test-only-refresh-secret";
 
 jest.mock("../src/models/User", () => ({
   findOne: jest.fn(),

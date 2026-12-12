@@ -295,6 +295,7 @@ const taskSchema = new mongoose.Schema(
     tags: [{ type: String }],
     order: { type: Number, default: 0 },
     completedAt: { type: Date },
+    completedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
 
     /**
      * Where this task came from. "ai" tasks were created via the AI project
@@ -470,7 +471,12 @@ const taskSchema = new mongoose.Schema(
 taskSchema.pre("save", function stampCompletion(next) {
   if (this.isModified("status")) {
     const finished = this.status === "done" || this.status === "completed";
-    this.completedAt = finished ? new Date() : undefined;
+    if (finished) {
+      this.completedAt = this.completedAt || new Date();
+    } else {
+      this.completedAt = undefined;
+      this.completedBy = null;
+    }
   }
   next();
 });

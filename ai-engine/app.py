@@ -16,6 +16,7 @@ Run:  python app.py     (default http://127.0.0.1:8000)
 """
 from __future__ import annotations
 
+import hmac
 import os
 
 from flask import Flask, jsonify, request
@@ -41,7 +42,8 @@ from planning.projectPlanner import generate_project_plan
 from utils.responses import ok, fail
 
 app = Flask(__name__)
-CORS(app, origins="*", supports_credentials=True)
+if settings.allowed_origins:
+    CORS(app, origins=settings.allowed_origins, supports_credentials=True)
 
 
 @app.before_request
@@ -49,7 +51,8 @@ def _check_key():
     """Optional shared-secret guard between the Node backend and this engine."""
     if request.path in ("/", "/health") or not settings.api_key:
         return None
-    if request.headers.get("X-AI-Engine-Key") != settings.api_key:
+    provided = request.headers.get("X-AI-Engine-Key") or ""
+    if not hmac.compare_digest(provided.encode("utf-8"), settings.api_key.encode("utf-8")):
         return fail("Invalid AI engine key", 401)
     return None
 

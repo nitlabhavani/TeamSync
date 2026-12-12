@@ -11,7 +11,7 @@ export const TASK_STATUSES = [
   { id: "todo", label: "To do", tone: "brand" },
   { id: "in_progress", label: "In progress", tone: "amber" },
   { id: "review", label: "In review", tone: "mint" },
-  { id: "done", label: "Done", tone: "mint" },
+  { id: "done", label: "Completed", tone: "mint" },
 ];
 
 export const TASK_PRIORITIES = {

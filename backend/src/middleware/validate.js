@@ -8,10 +8,11 @@ module.exports = (schemas) => (req, res, next) => {
     }
     next();
   } catch (err) {
+    const issues = err.issues || err.errors;
     next(
       ApiError.badRequest(
         "Validation failed",
-        err.errors?.map((e) => `${e.path.join(".")}: ${e.message}`) || undefined
+        issues?.map((e) => `${e.path.join(".")}: ${e.message}`) || undefined
       )
     );
   }
