@@ -542,13 +542,29 @@ input:-webkit-autofill:active {
 }
 
 .auth-dark-shell {
+  color-scheme: light;
+}
+
+.dark .auth-dark-shell {
   color-scheme: dark;
 }
 
 .auth-dark-shell input:-webkit-autofill,
 .auth-dark-shell input:-webkit-autofill:hover,
 .auth-dark-shell input:-webkit-autofill:focus,
-.auth-dark-shell input:-webkit-autofill:active,
+.auth-dark-shell input:-webkit-autofill:active {
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+  caret-color: #0f172a !important;
+  transition: background-color 5000s ease-in-out 0s;
+  box-shadow: inset 0 0 20px 20px transparent;
+}
+
+.dark .auth-dark-shell input:-webkit-autofill,
+.dark .auth-dark-shell input:-webkit-autofill:hover,
+.dark .auth-dark-shell input:-webkit-autofill:focus,
+.dark .auth-dark-shell input:-webkit-autofill:active,
 input.text-white:-webkit-autofill,
 input.text-white:-webkit-autofill:hover,
 input.text-white:-webkit-autofill:focus,
@@ -559,4 +575,100 @@ input.text-white:-webkit-autofill:active {
   caret-color: #ffffff !important;
   transition: background-color 5000s ease-in-out 0s;
   box-shadow: inset 0 0 20px 20px transparent;
+}
+
+/* Redesigned Homepage architectural dual-theme tokens (Linear / Vercel aesthetic) */
+:root {
+  --ts-bg-primary: #f8fafc;
+  --ts-bg-secondary: #f1f5f9;
+  --ts-surface: #ffffff;
+  --ts-surface-inset: #f8fafc;
+  --ts-nav-bg: rgba(248, 250, 252, 0.86);
+  --ts-footer-bg: #f1f5f9;
+  --ts-border: rgba(15, 23, 42, 0.09);
+  --ts-grid-line: rgba(15, 23, 42, 0.045);
+  --ts-hero-glow: radial-gradient(
+    ellipse 65% 55% at 50% 10%,
+    rgba(109, 40, 217, 0.09),
+    rgba(37, 99, 235, 0.06) 45%,
+    transparent 75%
+  );
+  --ts-cta-glow: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(99, 102, 241, 0.1),
+    transparent 70%
+  );
+}
+
+.dark {
+  --ts-bg-primary: #060913;
+  --ts-bg-secondary: #070b16;
+  --ts-surface: #0b1120;
+  --ts-surface-inset: #080d1a;
+  --ts-nav-bg: rgba(6, 9, 19, 0.82);
+  --ts-footer-bg: #050811;
+  --ts-border: rgba(255, 255, 255, 0.08);
+  --ts-grid-line: rgba(148, 163, 184, 0.06);
+  --ts-hero-glow: radial-gradient(
+    ellipse 65% 55% at 50% 10%,
+    rgba(124, 58, 237, 0.22),
+    rgba(37, 99, 235, 0.12) 45%,
+    transparent 75%
+  );
+  --ts-cta-glow: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(99, 102, 241, 0.18),
+    transparent 70%
+  );
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.ts-theme-transition,
+.ts-theme-transition section,
+.ts-theme-transition header,
+.ts-theme-transition footer {
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.2s ease;
+}
+
+.ts-home-grid {
+  background-image:
+    linear-gradient(to right, var(--ts-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ts-grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.ts-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ts-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ts-theme-transition,
+  .ts-theme-transition section,
+  .ts-theme-transition header,
+  .ts-theme-transition footer {
+    transition: none;
+  }
+  .ts-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

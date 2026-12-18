@@ -47,23 +47,23 @@ const Login = () => {
   return (
     <div className="space-y-6">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-brand/20 border border-brand/30 px-2.5 py-1 text-xs font-semibold text-brand-soft mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-mint" /> Workspace Login
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-brand/20 dark:border-brand/30 dark:text-brand-soft mb-3">
+          <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-mint" /> Workspace Login
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight">
           Welcome back
         </h2>
-        <p className="text-sm text-slate-300 mt-1">
+        <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
           Sign in to access your projects, tasks, and real-time chat.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="login-email" className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 block">
+          <label htmlFor="login-email" className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 block">
             Email Address
           </label>
-          <div className="flex items-center gap-2.5 border border-white/15 bg-slate-950/80 rounded-xl px-3.5 py-3 focus-within:border-brand focus-within:bg-slate-950 focus-within:ring-4 focus-within:ring-brand/20 transition-all">
+          <div className="flex items-center gap-2.5 border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-3 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-white/15 dark:bg-slate-950/80 dark:focus-within:border-brand dark:focus-within:bg-slate-950 dark:focus-within:ring-brand/20 transition-all">
             <Mail className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               id="login-email"
@@ -75,24 +75,24 @@ const Login = () => {
               placeholder="you@college.edu"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
+              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-slate-900 placeholder:text-slate-400 font-medium caret-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:caret-white"
             />
           </div>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="login-password" className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+            <label htmlFor="login-password" className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Password
             </label>
             <Link
               to={ROUTES.FORGOT_PASSWORD}
-              className="text-xs text-brand-soft font-semibold hover:underline"
+              className="text-xs text-indigo-600 dark:text-brand-soft font-semibold hover:underline"
             >
               Forgot password?
             </Link>
           </div>
-          <div className="flex items-center gap-2.5 border border-white/15 bg-slate-950/80 rounded-xl px-3.5 py-3 focus-within:border-brand focus-within:bg-slate-950 focus-within:ring-4 focus-within:ring-brand/20 transition-all">
+          <div className="flex items-center gap-2.5 border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-3 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-white/15 dark:bg-slate-950/80 dark:focus-within:border-brand dark:focus-within:bg-slate-950 dark:focus-within:ring-brand/20 transition-all">
             <Lock className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               id="login-password"
@@ -103,12 +103,12 @@ const Login = () => {
               placeholder="••••••••"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
+              className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-slate-900 placeholder:text-slate-400 font-medium caret-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:caret-white"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="text-slate-400 hover:text-white transition-colors p-1 cursor-pointer"
+              className="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-1 cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -141,9 +141,9 @@ const Login = () => {
         </button>
       </form>
 
-      <div className="pt-2 text-center text-xs text-slate-400 border-t border-white/10">
+      <div className="pt-2 text-center text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-white/10">
         New to TeamSync AI?{" "}
-        <Link to={ROUTES.SIGNUP} className="text-brand-soft font-bold hover:underline ml-1">
+        <Link to={ROUTES.SIGNUP} className="text-indigo-600 dark:text-brand-soft font-bold hover:underline ml-1">
           Create an account
         </Link>
       </div>

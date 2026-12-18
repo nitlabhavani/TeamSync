@@ -27,33 +27,33 @@ const ForgotPassword = () => {
 
   return (
     <div>
-      <Link to={ROUTES.LOGIN} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-6 transition-colors">
+      <Link to={ROUTES.LOGIN} className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white mb-6 transition-colors">
         <ArrowLeft className="w-3.5 h-3.5" /> Back to login
       </Link>
 
-      <span className="inline-flex w-11 h-11 rounded-xl bg-brand/20 border border-brand/30 items-center justify-center mb-5">
-        <KeyRound className="w-5 h-5 text-mint" strokeWidth={2.5} />
+      <span className="inline-flex w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 dark:bg-brand/20 dark:border-brand/30 items-center justify-center mb-5">
+        <KeyRound className="w-5 h-5 text-indigo-600 dark:text-mint" strokeWidth={2.5} />
       </span>
 
-      <h2 className="font-display text-2xl font-bold text-white mb-1.5">Reset your password</h2>
-      <p className="text-sm text-slate-300 mb-8">
+      <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-white mb-1.5">Reset your password</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300 mb-8">
         Enter your account email and we'll send you a verification code.
       </p>
 
       {sent ? (
-        <div className="bg-mint/10 border border-mint/30 text-mint text-sm rounded-xl px-4 py-3.5 flex items-start gap-2.5 animate-fade-up">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-mint/10 dark:border-mint/30 dark:text-mint text-sm rounded-xl px-4 py-3.5 flex items-start gap-2.5 animate-fade-up">
           <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
           <span>
-            A verification code has been sent to <span className="font-semibold text-white">{email}</span>.
+            A verification code has been sent to <span className="font-semibold text-slate-950 dark:text-white">{email}</span>.
           </span>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="forgot-email" className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 block">
+            <label htmlFor="forgot-email" className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 block">
               Email Address
             </label>
-            <div className="flex items-center gap-2.5 border border-white/15 bg-slate-950/80 rounded-xl px-3.5 py-3 focus-within:border-brand focus-within:bg-slate-950 focus-within:ring-4 focus-within:ring-brand/20 transition-all">
+            <div className="flex items-center gap-2.5 border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-3 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-white/15 dark:bg-slate-950/80 dark:focus-within:border-brand dark:focus-within:bg-slate-950 dark:focus-within:ring-brand/20 transition-all">
               <Mail className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 id="forgot-email"
@@ -65,7 +65,7 @@ const ForgotPassword = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@college.edu"
-                className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-white placeholder:text-slate-500 font-medium caret-white"
+                className="flex-1 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 border-0 text-sm bg-transparent text-slate-900 placeholder:text-slate-400 font-medium caret-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:caret-white"
               />
             </div>
           </div>
